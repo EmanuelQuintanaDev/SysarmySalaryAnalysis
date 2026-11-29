@@ -1,2 +1,35 @@
 pruebas/
 Documentación/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Credenciales y configuracion local
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archivos temporales
+~$*
+*.tmp
+.tmp.driveupload/
+
+# Testing y herramientas de calidad
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
