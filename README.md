@@ -44,7 +44,7 @@ Encuestas publicadas por Sysarmy y OpenQube. Consultar las publicaciones origina
 
 Los datos originales y derivados no se consideran propiedad del autor del código. Su redistribución y tratamiento están sujetos a las condiciones aplicables de cada fuente. Antes de publicar, comprobar las licencias de los archivos originales y revisar datos identificables, incluidos campos de texto libre y resultados derivados. No utilizar los registros para identificar participantes.
 
-La licencia del código propio todavía no se ha definido. Este proyecto es independiente y no implica afiliación ni respaldo de Sysarmy u OpenQube.
+El código propio y la documentación original se distribuyen bajo la [licencia MIT](LICENSE). Esta licencia no se aplica a los archivos de encuestas de terceros en `data/raw/` ni a los datasets derivados de `data/processed/`; sus derechos de uso y redistribución dependen de las condiciones de las fuentes originales. Este proyecto es independiente y no implica afiliación ni respaldo de Sysarmy u OpenQube.
 
 ## Metodología de evolución
 
