@@ -1,7 +1,10 @@
 import pandas as pd
 class DataCleaner:
-    def __init__(self, df):
-        self.df = df  # Guarda el DataFrame en el atributo 'df' de la instancia
+    def __init__(self, df: pd.DataFrame):
+        if not isinstance(df, pd.DataFrame):
+            raise TypeError("El argumento df debe ser un pandas DataFrame")
+
+        self.df = df.copy(deep=True)
 
     def informacion_general(self):
         """  #esto se llama docString
