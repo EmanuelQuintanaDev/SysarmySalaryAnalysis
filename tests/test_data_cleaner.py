@@ -216,3 +216,114 @@ def test_informacion_general_no_genera_salida_por_pantalla(capsys):
     # Assert
     assert salida.out == ""
     assert salida.err == ""
+
+
+def test_resumen_columnas_devuelve_tipos_nulos_y_unicos_de_datos_mixtos():
+    # Arrange
+    dataframe = pd.DataFrame(
+        {
+            "nombre": pd.Series(["Ana", "Ana", None], dtype="string"),
+            "edad": pd.Series([20, 30, 30], dtype="Int64"),
+            "puntaje": pd.Series([1.5, None, 1.5], dtype="float64"),
+            "solo_nulos": pd.Series([None, None, None], dtype="object"),
+        }
+    )
+    esperado = pd.DataFrame(
+        {
+            "tipo": [
+                pd.StringDtype(),
+                pd.Int64Dtype(),
+                pd.api.types.pandas_dtype("float64"),
+                pd.api.types.pandas_dtype("object"),
+            ],
+            "nulos": [1, 0, 1, 3],
+            "unicos": [1, 2, 1, 0],
+        },
+        index=["nombre", "edad", "puntaje", "solo_nulos"],
+    )
+    cleaner = DataCleaner(dataframe)
+
+    # Act
+    resultado = cleaner.resumen_columnas()
+
+    # Assert
+    assert isinstance(resultado, pd.DataFrame)
+    pd.testing.assert_frame_equal(resultado, esperado, check_dtype=False)
+    assert all(not isinstance(tipo, str) for tipo in resultado["tipo"])
+
+
+def test_resumen_columnas_acepta_dataframe_sin_columnas():
+    # Arrange
+    cleaner = DataCleaner(pd.DataFrame())
+
+    # Act
+    resultado = cleaner.resumen_columnas()
+
+    # Assert
+    assert isinstance(resultado, pd.DataFrame)
+    assert list(resultado.columns) == ["tipo", "nulos", "unicos"]
+    assert resultado.index.empty
+    assert resultado.empty
+
+
+def test_resumen_columnas_acepta_esquema_sin_registros():
+    # Arrange
+    dataframe = pd.DataFrame(
+        {
+            "cantidad": pd.Series(dtype="int64"),
+            "categoria": pd.Series(dtype="string"),
+            "fecha": pd.Series(dtype="datetime64[ns]"),
+        }
+    )
+    esperado = pd.DataFrame(
+        {
+            "tipo": [
+                pd.api.types.pandas_dtype("int64"),
+                pd.StringDtype(),
+                pd.api.types.pandas_dtype("datetime64[ns]"),
+            ],
+            "nulos": [0, 0, 0],
+            "unicos": [0, 0, 0],
+        },
+        index=["cantidad", "categoria", "fecha"],
+    )
+    cleaner = DataCleaner(dataframe)
+
+    # Act
+    resultado = cleaner.resumen_columnas()
+
+    # Assert
+    pd.testing.assert_frame_equal(resultado, esperado, check_dtype=False)
+    assert all(not isinstance(tipo, str) for tipo in resultado["tipo"])
+
+
+def test_resumen_columnas_no_modifica_dataframe_del_cleaner():
+    # Arrange
+    dataframe = pd.DataFrame(
+        {
+            "categoria": pd.Series(["A", None], dtype="string"),
+            "valor": pd.Series([10, None], dtype="Int64"),
+        }
+    )
+    dataframe.index = ["fila_1", "fila_2"]
+    cleaner = DataCleaner(dataframe)
+    referencia = cleaner.df.copy(deep=True)
+
+    # Act
+    cleaner.resumen_columnas()
+
+    # Assert
+    pd.testing.assert_frame_equal(cleaner.df, referencia)
+
+
+def test_resumen_columnas_no_genera_salida_por_pantalla(capsys):
+    # Arrange
+    cleaner = DataCleaner(pd.DataFrame({"edad": [20, 30]}))
+
+    # Act
+    cleaner.resumen_columnas()
+    salida = capsys.readouterr()
+
+    # Assert
+    assert salida.out == ""
+    assert salida.err == ""

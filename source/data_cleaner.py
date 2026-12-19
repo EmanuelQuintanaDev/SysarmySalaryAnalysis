@@ -106,17 +106,15 @@ class DataCleaner:
         return df_cleaned
         
     def resumen_columnas(self):
-     """
-     Muestra tipos de datos, cantidad de valores nulos y valores únicos por columna.
-     """
-     print("# Tipos de datos:")
-     display(self.df.dtypes)   #si la columna tiene numeros + cadena = object.  si tiene numeros + NaN (not a number) = float64 pq NaN es un float.  int + float = floats
-
-     print("\n# Valores nulos por columna:")
-     display(self.df.isnull().sum())
-
-     print("\n# Valores únicos por columna:")
-     display(self.df.nunique())
+        """Devuelve tipos, valores nulos y valores únicos por columna."""
+        return pd.DataFrame(
+            {
+                "tipo": self.df.dtypes.to_numpy(),
+                "nulos": self.df.isnull().sum().to_numpy(),
+                "unicos": self.df.nunique(dropna=True).to_numpy(),
+            },
+            index=self.df.columns,
+        )
      
     def validar_tipos_de_datos(self, columnas_numericas=None): 
         #Al establecer columnas_numericas=None, el método puede ser ejecutado sin necesidad de especificar una lista de columnas. 
