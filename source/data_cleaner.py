@@ -7,29 +7,21 @@ class DataCleaner:
         self.df = df.copy(deep=True)
 
     def informacion_general(self):
-        """  #esto se llama docString
-        Información general del dataframe
-        
-        Args:
-         df (pd.DataFrame): El DataFrame a analizar
-         
-        Returns: filtros del dataframe para ver su estructura."""
-        
-        print("# forma")
-        display(self.df.shape)
-        
-        print("# columnas")
-        for i, col in enumerate(self.df.columns):
-            print(f"{i} : {col}")
-            
-        print("\n# Primeras 5 filas")
-        display(self.df.head())
-        
-        print("\n# Últimas 5 filas")
-        display(self.df.tail())
-        
-        print("\n Estadísticas de las columnas numéricas")
-        display(self.df.describe())     
+        """Devuelve información estructural y estadística del DataFrame."""
+        columnas_numericas = self.df.select_dtypes(include="number")
+        estadisticas = (
+            columnas_numericas.describe()
+            if not columnas_numericas.columns.empty
+            else pd.DataFrame()
+        )
+
+        return {
+            "forma": self.df.shape,
+            "columnas": self.df.columns.tolist(),
+            "primeras_filas": self.df.head(),
+            "ultimas_filas": self.df.tail(),
+            "estadisticas": estadisticas,
+        }
         
     def detectar_columnas_duplicadas(self):
         """
