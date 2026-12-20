@@ -129,7 +129,7 @@ class DataCleaner:
         Raises:
           TypeError: si el argumento no es del tipo esperado.
         """
-        if not isinstance(columnas_numericas,list):
+        if columnas_numericas is not None and not isinstance(columnas_numericas, list):
             raise TypeError("El argumento columnas_numericas debe ser una lista")
         print("# Validación de tipos de datos")
         print("\nTipos de datos actuales:")
@@ -139,11 +139,13 @@ class DataCleaner:
             #None, [], False, '' → son todos valores que en Python se consideran "falsos" al evaluar en un if.  #si le doy un valor a columnas_numericas, entnces lo toma como True
             for col in columnas_numericas:
                 if col in self.df.columns:
+                    nulos_antes = self.df[col].isnull().sum()
                     self.df[col] = pd.to_numeric(self.df[col], errors='coerce')   #coerce convierte los valores no convertibles a números en NaN.
                    #to_numeric del módulo pandas (importado como pd), y lo que hace es convertir una serie (columna) de valores a tipo numérico
                     #Sirve cuando tenes palabras en una columna de numeros.
                     # self.df[col] hace que el df que tiene guardado el objeto se modifique.
-                    print(f"\nConvertida '{col}' a tipo numérico. Nuevos nulos introducidos: {self.df[col].isnull().sum()}")
+                    nuevos_nulos = self.df[col].isnull().sum() - nulos_antes
+                    print(f"\nConvertida '{col}' a tipo numérico. Nuevos nulos introducidos: {nuevos_nulos}")
             print("\nTipos de datos después de la conversión:")
             print(self.df.dtypes)
             
@@ -159,7 +161,7 @@ class DataCleaner:
      Raises:
       TypeError: si el argumento no es del tipo esperado.
      """
-     if not isinstance(columnas_categoricas,object):
+     if not isinstance(columnas_categoricas, list):
          raise TypeError("El argumento columnas_categóricas debe ser una lista")
      print("# Estandarización de columnas categóricas")
      for col in columnas_categoricas:
@@ -368,7 +370,10 @@ class DataCleaner:
             columnas_categoricas = self.df.select_dtypes(include=['object']).columns
             for col in columnas_categoricas:
                 if self.df[col].isnull().sum() > 0:
-                    moda = self.df[col].mode()[0]
+                    modas = self.df[col].mode()
+                    if modas.empty:
+                        continue
+                    moda = modas.iloc[0]
                     self.df[col] = self.df[col].fillna(moda)
                     print(f"\nImputados valores nulos en '{col}' con la moda: {moda}")
         
@@ -385,10 +390,12 @@ class DataCleaner:
         
         # Eliminar columnas con demasiados nulos
         if eliminar_threshold_columnas==True:
-         threshold = len(self.df) * threshold_columnas
-         columnas_antes = self.df.columns.tolist()
-         self.df = self.df.dropna(axis=1, thresh=threshold)
-         columnas_eliminadas = [col for col in columnas_antes if col not in self.df.columns]
+         columnas_eliminadas = []
+         if len(self.df) > 0:
+          proporciones_nulos = self.df.isnull().mean()
+          mascara_eliminacion = proporciones_nulos.gt(threshold_columnas).to_numpy()
+          columnas_eliminadas = self.df.columns[mascara_eliminacion].tolist()
+          self.df = self.df.loc[:, ~mascara_eliminacion]
          print(f"\nColumnas eliminadas por tener más de {threshold_columnas*100}% de nulos: {columnas_eliminadas}")
          print(f"Columnas restantes: {list(self.df.columns)}")
     
